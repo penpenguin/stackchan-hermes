@@ -34,6 +34,7 @@ from stackchan_bridge.hermes.errors import (
 )
 from stackchan_bridge.protocol.models import DeviceId
 
+_HERMES_EXTENSION_EVENT_PREFIX = "hermes."
 _MAX_SSE_EVENT_BYTES = 65_536
 _MAX_READINESS_RESPONSE_BYTES = 65_536
 _DEVICE_ID_ADAPTER: TypeAdapter[str] = TypeAdapter(DeviceId)
@@ -350,7 +351,7 @@ async def _iter_hermes_events(lines: AsyncIterator[str]) -> AsyncIterator[Hermes
     data_bytes = 0
     async for line in lines:
         if not line:
-            if data_lines:
+            if data_lines and not _is_hermes_extension_event(event_name):
                 yield _parse_event(event_name, "\n".join(data_lines))
             event_name = None
             data_lines = []
@@ -368,8 +369,14 @@ async def _iter_hermes_events(lines: AsyncIterator[str]) -> AsyncIterator[Hermes
             if data_bytes > _MAX_SSE_EVENT_BYTES:
                 raise HermesProtocolError("Hermes SSE event exceeds the size limit")
             data_lines.append(value)
-    if data_lines:
+    if data_lines and not _is_hermes_extension_event(event_name):
         yield _parse_event(event_name, "\n".join(data_lines))
+
+
+def _is_hermes_extension_event(event_name: str | None) -> bool:
+    # Hermes adds its own events (e.g. `hermes.status` while compacting an idle session)
+    # whose payloads carry no Responses `type`; they are informational, so skip them.
+    return event_name is not None and event_name.startswith(_HERMES_EXTENSION_EVENT_PREFIX)
 
 
 async def _iter_bounded_sse_lines(chunks: AsyncIterator[bytes]) -> AsyncIterator[str]:

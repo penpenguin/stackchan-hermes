@@ -693,3 +693,77 @@ async def test_hermes_client_bounds_comments_within_one_sse_event(
             ]
 
     assert stream.chunks_read == 3
+
+
+@pytest.mark.asyncio
+async def test_hermes_client_skips_hermes_extension_events_without_a_type() -> None:
+    # Hermes interleaves `hermes.status` (e.g. "compacting context after idle") into the
+    # Responses stream; its payload is {"kind", "text"} with no Responses `type` field.
+    body = (
+        b'event: response.created\ndata: {"type":"response.created","response":{"id":"r1"}}\n\n'
+        b'event: hermes.status\ndata: {"kind":"lifecycle","text":"Compacting context"}\n\n'
+        b"event: response.output_text.delta\n"
+        b'data: {"type":"response.output_text.delta","delta":"\xe3\x81\xaf\xe3\x81\x84"}\n\n'
+        b'event: response.completed\ndata: {"type":"response.completed"}\n\n'
+    )
+
+    async def handle(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            stream=ChunkedResponseStream((body,)),
+        )
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handle), base_url="http://mock-hermes"
+    ) as http_client:
+        client = HermesClient(
+            http_client,
+            HermesClientConfig(
+                api_key=SecretStr("test-hermes-token"),  # pragma: allowlist secret
+                model="hermes-agent",
+            ),
+        )
+        received = [
+            event
+            async for event in client.stream_text_response(
+                device_id="sim-001", transcript="こんにちは"
+            )
+        ]
+
+    assert [event.type for event in received] == [
+        "response.created",
+        "response.output_text.delta",
+        "response.completed",
+    ]
+    assert received[1].delta == "はい"
+
+
+@pytest.mark.asyncio
+async def test_hermes_client_still_rejects_an_untyped_standard_event() -> None:
+    body = b'event: response.output_text.delta\ndata: {"delta":"x"}\n\n'
+
+    async def handle(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            headers={"Content-Type": "text/event-stream"},
+            stream=ChunkedResponseStream((body,)),
+        )
+
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(handle), base_url="http://mock-hermes"
+    ) as http_client:
+        client = HermesClient(
+            http_client,
+            HermesClientConfig(
+                api_key=SecretStr("test-hermes-token"),  # pragma: allowlist secret
+                model="hermes-agent",
+            ),
+        )
+        with pytest.raises(HermesProtocolError):
+            [
+                event
+                async for event in client.stream_text_response(
+                    device_id="sim-001", transcript="こんにちは"
+                )
+            ]
