@@ -1,6 +1,6 @@
 # Software and dependency inventory
 
-Resolved on 2026-11-20. `pyproject.toml` contains compatible ranges; `uv.lock` is the executable
+Resolved on 2026-12-27. `pyproject.toml` contains compatible ranges; `uv.lock` is the executable
 pin with artifact hashes.
 
 ライセンス宣言の確認記録は [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)、
@@ -13,20 +13,21 @@ pin with artifact hashes.
 
 | Package | Locked | Purpose |
 | --- | --- | --- |
-| FastAPI | 0.141.1 | Device gateway, capture upload, Control API, health |
-| Uvicorn | 0.52.4 | ASGI runtime |
-| Pydantic / pydantic-settings | 2.13.4 / 2.15.0 | Protocol/config validation |
-| httpx | 0.28.1 | Hermes, STT, and TTS HTTP clients |
-| MCP Python SDK | 2.3.0 | Current stable v2 stdio MCP server line |
-| websockets | 17.1 | Simulator/device WebSocket client support |
-| zeroconf | 0.150.0 | Optional mDNS discovery/advertising implementation |
-| numpy / soundfile | 2.5.2 / 0.14.0 | PCM processing and WAV I/O |
-| opuslib-next | 1.3.1 | Maintained libopus ctypes binding selected behind an adapter |
+| FastAPI | 0.168.5 | Device gateway, capture upload, Control API, health |
+| Uvicorn | 0.58.0 | ASGI runtime |
+| Pydantic / pydantic-settings | 2.14.4 / 2.16.4 | Protocol/config validation |
+| httpx | 0.29.0 | Hermes, STT, and TTS HTTP clients |
+| ifaddr | 0.2.0 | Local network interface discovery |
+| MCP Python SDK | 2.4.1 | Current stable v2 stdio MCP server line |
+| websockets | 17.4 | Simulator/device WebSocket client support |
+| zeroconf | 0.154.1 | Optional mDNS discovery/advertising implementation |
+| numpy / soundfile | 2.5.5 / 0.14.0 | PCM processing and WAV I/O |
+| opuslib-next | 1.3.2 | Maintained libopus ctypes binding selected behind an adapter |
 | Pillow | 13.0.0 | Bounded JPEG structure verification and full decode before capture storage |
-| prometheus-client | 0.26.0 | Machine-readable metrics |
-| platformdirs | 4.11.5 | Safe host-specific storage defaults |
-| python-multipart | 0.0.32 | Bounded capture upload parsing |
-| Typer | 0.27.1 | Production Bridge, Simulator and MCP CLI surfaces |
+| prometheus-client | 0.27.0 | Machine-readable metrics |
+| platformdirs | 4.16.0 | Safe host-specific storage defaults |
+| python-multipart | 0.0.37 | Bounded capture upload parsing |
+| Typer | 0.30.1 | Production Bridge, Simulator and MCP CLI surfaces |
 
 The host implementation uses these packages behind bounded adapters and validated configuration.
 Provider-specific additions still require a failing test before import/use.
@@ -39,7 +40,7 @@ providers. VOICEVOX/Piper/generic STT/TTS are external HTTP services and are not
 
 ## Development gate
 
-pytest 9.1.1, pytest-asyncio 1.4.0, pytest-cov 7.1.0, Ruff 0.16.5, mypy 2.3.1,
+pytest 9.2.0, pytest-asyncio 1.5.0, pytest-cov 7.1.0, Ruff 0.17.8, mypy 2.5.0,
 jsonschema 4.26.0/referencing 0.37.0, respx 0.23.1, detect-secrets 1.5.0, and pip-audit
 2.10.1 are in the default dev group.
 
@@ -72,6 +73,22 @@ ESP-IDF toolchain entry; the only project-added managed dependency is official
 `espressif/mdns==1.11.3` (Apache-2.0). Fetched/managed source remains ignored and must pass
 `verify_upstream_dependencies.py` and `verify_managed_components.py`; available dependency
 upgrades are not accepted implicitly.
+
+## Python dependency update 2026-12-27
+
+The existing Python 3.12 ranges resolved to 103 third-party packages. The lock updates
+69 packages and drops `setuptools` from the STT dependency graph. Major version changes
+include `cryptography` 50 → 51 and `sse-starlette` 3 → 4 in the runtime, plus PyAV 18 → 19,
+`huggingface-hub` 1 → 2 and FlatBuffers 25 → 26 in the optional STT environment.
+PyAV decoded Bridge Opus packets of 20, 40 and 60 ms. Offline checks covered Whisper
+feature extraction and local model lookup without downloading a model.
+
+The full lock audit went from 31 findings to one after `filelock` moved from 4.2.12 to 4.7.0.
+The remaining [Pillow advisory](https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9)
+affects integer division and modulo in `ImageMath`. The [capture validator](../bridge/src/stackchan_bridge/captures/store.py)
+verifies and decodes JPEGs without calling `ImageMath`. The audit still fails on Pillow
+13.0.0. The listed fix, 13.1.0, was unavailable on [PyPI](https://pypi.org/project/pillow/)
+at the time of the review.
 
 ## Security review 2026-11-20
 

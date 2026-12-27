@@ -1,6 +1,6 @@
 # ライセンスと配布の整理
 
-確認日: 2026-09-07。
+確認日: 2026-12-27。
 
 ## 現在の状態
 
@@ -19,7 +19,7 @@ Bridge / Simulator / MCP、独自に作成した Firmware の追加実装、文�
 | 独自コード・文書の配布許諾 | MIT を採用済み | [LICENSE](../LICENSE) |
 | 取り込んだ Firmware の来歴 | 固定 commit と通知を保存済み | [UPSTREAM.md](../firmware/UPSTREAM.md)、[第三者通知](../THIRD_PARTY_NOTICES.md#firmware-に取り込んだコード取得型依存) |
 | Python の通常の直接依存17件 | 導入版と lock の一致、ライセンス宣言を確認済み | [Python の直接依存](../THIRD_PARTY_NOTICES.md#python-の直接依存) |
-| Python の推移・任意・開発依存104件 | 版・宣言・通知を収集済み。native binary の全件判定とは区別 | [Python 一覧](license-inventory/python.md) |
+| Python の推移・任意・開発依存103件 | 版・宣言・通知を収集済み。native binary の全件判定とは区別 | [Python 一覧](license-inventory/python.md) |
 | Python wheel / sdist | MIT メタデータと通知集の同梱、収録範囲を確認 | [監査記録](license-audit.md) |
 | Firmware の依存66件 | managed 60件と Git 6件の固定版・通知を確認。旧字形を置換し、CoreS3 の実ビルドと配布 ZIP を検証 | [Firmware 一覧](license-inventory/firmware.md) |
 
@@ -35,7 +35,7 @@ MCP SDK 本体は MIT ですが、MCP server ごとに実装と依存物の条�
 | MIT | 公式 Firmware、FTServo、MCP SDK など | 著作権表示と許諾文を保持する。商用利用・改変・再配布を許可する条件で、ソース公開を要求する条項はない。[原文](https://opensource.org/license/mit) |
 | BSD-3-Clause | BMI270 SensorAPI、httpx、soundfile の Python 部分など | 著作権表示・条件・免責を保持し、バイナリ配布では同梱文書等に掲載する。著作権者・貢献者名による無断の推奨表示をしない。[原文](https://opensource.org/license/bsd-3-clause) |
 | Apache-2.0 | ESP-IDF の該当部分、esp-ml307 など | 全文を同梱し、変更したファイルに変更表示を付け、該当する著作権表示・NOTICE を保持する。特許許諾とその終了条件もある。[原文](https://www.apache.org/licenses/LICENSE-2.0) |
-| LGPL-2.1-or-later 等 | zeroconf、libsndfile、構成によって FFmpeg | ライセンス・利用通知、該当ライブラリの対応ソースの提供、利用者による変更版への差し替え・再リンクなど、配布形態に合う方法を確認する。リンク方式によって要件が変わる。[LGPL 2.1 原文](https://raw.githubusercontent.com/python-zeroconf/python-zeroconf/0.150.0/COPYING) |
+| LGPL-2.1-or-later 等 | zeroconf、libsndfile、構成によって FFmpeg | ライセンス・利用通知、該当ライブラリの対応ソースの提供、利用者による変更版への差し替え・再リンクなど、配布形態に合う方法を確認する。リンク方式によって要件が変わる。[LGPL 2.1 原文](https://raw.githubusercontent.com/python-zeroconf/python-zeroconf/0.154.1/COPYING) |
 | MIT-CMU / 複数ライセンス | Pillow、NumPy、prometheus-client など | パッケージの短い分類だけで判断せず、同梱コードと native library の通知を含めて確認する。[確認記録](../THIRD_PARTY_NOTICES.md#python-の直接依存) |
 
 `zeroconf` は通常の依存に含まれます。また、soundfile の Python 部分は BSD でも、
@@ -71,7 +71,7 @@ MIT です。これだけで全依存物に GPL 部分がないと判断する�
 | Firmware binary を配布 | バイナリへ組み込まれる SDK・ライブラリ・モデル・素材と、それぞれの配布条件を確認する |
 
 LGPL の実行と再配布の違い、ソース提供・リンクに関する条件は
-[LGPL 2.1 第0・4・6条](https://raw.githubusercontent.com/python-zeroconf/python-zeroconf/0.150.0/COPYING)
+[LGPL 2.1 第0・4・6条](https://raw.githubusercontent.com/python-zeroconf/python-zeroconf/0.154.1/COPYING)
 にあります。MIT を採用したことだけで、依存物を含む配布物全体の条件が満たされるわけではありません。
 
 このリポジトリの Firmware には、[esp-ml307 の派生実装](../firmware/components/stackchan_bridge_client/web_socket.cpp)
@@ -86,7 +86,7 @@ LGPL の実行と再配布の違い、ソース提供・リンクに関する条
 （ESP32-S3）向け Firmware ZIP の配布準備を整えました。
 
 - 独自部分へ MIT を採用し、第三者の通知を [LICENSES](../LICENSES/README.md) に保存。
-- Python lock の第三者104件の版・宣言・通知と、wheel / sdist の収録範囲を確認。
+- Python lock の第三者103件の版・宣言・通知と、wheel / sdist の収録範囲を確認。
 - Firmware managed components 60件、Git 依存6件の通知を保存し、不足していた3件を補完。
 - 旧 Font Awesome / Puhui / 結合済み Noto の字形を除外し、固定版の
   Noto・Material Icons・Montserrat から再生成。OFL / Apache-2.0 を保持。

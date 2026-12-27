@@ -4,11 +4,31 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
+
+# The lock covers the exact patch bytes, including Git's display formatting.
+_PATCH_DIFF_ARGS = (
+    "-c",
+    "diff.suppressBlankEmpty=false",
+    "diff",
+    "HEAD",
+    "--binary",
+    "--full-index",
+    "--no-ext-diff",
+    "--no-textconv",
+    "--src-prefix=a/",
+    "--dst-prefix=b/",
+    "--no-color",
+    "--unified=3",
+    "--inter-hunk-context=0",
+    "--diff-algorithm=myers",
+    f"-O{os.devnull}",
+)
 
 
 class DependencyVerificationError(RuntimeError):
@@ -64,15 +84,7 @@ def verify_dependencies(firmware_root: Path) -> list[str]:
         if actual_commit.strip() != expected_commit:
             raise DependencyVerificationError(f"commit mismatch: {relative_path}")
 
-        diff = _git(
-            repository,
-            "diff",
-            "HEAD",
-            "--binary",
-            "--no-ext-diff",
-            "--no-textconv",
-            text=False,
-        )
+        diff = _git(repository, *_PATCH_DIFF_ARGS, text=False)
         assert isinstance(diff, bytes)
         patch_path = dependency.get("patch")
         expected_diff_sha256 = dependency.get("patched_diff_sha256")

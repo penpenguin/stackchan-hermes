@@ -1,6 +1,6 @@
 # 配布物のライセンス確認記録
 
-更新日: 2026-11-20。独自部分は [MIT](../LICENSE) です。
+更新日: 2026-12-27。独自部分は [MIT](../LICENSE) です。
 ソース、第三者パッケージ本体を含めない Python wheel / sdist、M5Stack CoreS3
 （ESP32-S3）向け Firmware ZIP を対象に、発見したフォント・通知・最終構成の問題を
 解消しました。配布時は `LICENSE`、`THIRD_PARTY_NOTICES.md`、`LICENSES/` を保持します。
@@ -10,7 +10,7 @@
 
 | 対象 | 実施したこと |
 | --- | --- |
-| Python の依存104件 | `uv.lock` の版と宣言を照合し、著作権表示・全文・NOTICE を保存。[一覧](license-inventory/python.md) |
+| Python の依存103件 | `uv.lock` の版と宣言を照合し、著作権表示・全文・NOTICE を保存。[一覧](license-inventory/python.md) |
 | Python wheel / sdist | MIT メタデータと通知を同梱。第三者パッケージ本体、Firmware、ローカル環境を収録しない。sdist からの再ビルドも検証 |
 | Firmware 依存 | managed components 60件の content hash、Git 依存6件の固定 commit / 既存パッチを照合。全件の通知を保存。[一覧](license-inventory/firmware.md) |
 | フォント | 取得元・版・許諾の明らかな入力から文字9,561字・アイコン135個・見出しを生成。旧字形のコンパイルと収録を禁止 |
@@ -108,6 +108,13 @@ Python 配布物は `uv build` で作ります。最低対応 Hatchling 1.27.0 �
 MIT メタデータ・通知のバイト列、sdist の収録範囲と wheel への再ビルドを確認します。
 ソースリポジトリの配布では Git 管理対象と今回の生成フォント・通知を含め、
 Git 管理外の取得済み依存・ローカル設定を追加しないでください。
+
+## 2026-12-27 の Python 依存更新
+
+更新した69件の配布物からメタデータと通知を取得し、ロック対象の第三者依存103件を
+照合しました。CTranslate2 は固定タグの LICENSE、tokenizers はロックの SHA-256 と
+一致するソース配布物の LICENSE で補完しました。NumPy と ONNX Runtime の同梱通知、
+著者一覧など、新しい本文9件を追加し、旧版の通知も保持しています。
 
 ## 2026-11-20 の依存更新
 

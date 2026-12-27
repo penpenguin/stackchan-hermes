@@ -86,6 +86,7 @@ required-version = ">=0.9.2"
 testpaths = ["bridge/tests", "simulator/tests"]
 addopts = "--strict-config --strict-markers --import-mode=importlib"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 from hashlib import sha256
 from pathlib import Path
@@ -33,10 +34,10 @@ def _git(repository: Path, *arguments: str) -> str:
     return result.stdout.strip()
 
 
-def _create_repository(path: Path) -> str:
+def _create_repository(path: Path, source: str = "baseline\n") -> str:
     path.mkdir(parents=True)
     _git(path, "init", "--quiet")
-    (path / "source.txt").write_text("baseline\n", encoding="utf-8")
+    (path / "source.txt").write_text(source, encoding="utf-8")
     _git(path, "add", "source.txt")
     _git(
         path,
@@ -80,12 +81,38 @@ def test_dependency_verifier_accepts_only_the_locked_commit(tmp_path: Path) -> N
         verifier.verify_dependencies(firmware_root)
 
 
-def test_dependency_verifier_accepts_only_the_locked_patch_diff(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    ("option", "value"),
+    [
+        ("core.abbrev", "7"),
+        ("core.abbrev", "8"),
+        ("diff.noprefix", "true"),
+        ("color.ui", "always"),
+        ("diff.context", "0"),
+        ("diff.algorithm", "histogram"),
+        ("diff.suppressBlankEmpty", "true"),
+        ("diff.interHunkContext", "10"),
+        ("diff.orderFile", "order.txt"),
+    ],
+)
+def test_dependency_verifier_accepts_only_the_locked_patch_diff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, option: str, value: str
+) -> None:
+    # Generate the reviewed patch with Git defaults before changing the checkout's settings.
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
     verifier = _load_verifier()
     firmware_root = tmp_path / "firmware"
     dependency_path = firmware_root / "patched-dependency"
-    commit = _create_repository(dependency_path)
-    (dependency_path / "source.txt").write_text("patched\n", encoding="utf-8")
+    # Moving a line across repeated lines gives Myers and histogram different hunks.
+    gap = "unchanged\n" * 8
+    commit = _create_repository(dependency_path, f"start\n\na\na\nb\n{gap}end\n")
+    (dependency_path / "source.txt").write_text(
+        f"start\n\nb\na\na\n{gap}new end\n", encoding="utf-8"
+    )
+    # The staged file sorts first by default, but its order rule puts source.txt first.
+    (dependency_path / "order.txt").write_text("source.txt\n", encoding="utf-8")
+    _git(dependency_path, "add", "order.txt")
     diff = subprocess.run(
         [
             "git",
@@ -94,6 +121,7 @@ def test_dependency_verifier_accepts_only_the_locked_patch_diff(tmp_path: Path) 
             "diff",
             "HEAD",
             "--binary",
+            "--full-index",
             "--no-ext-diff",
             "--no-textconv",
         ],
@@ -113,6 +141,7 @@ def test_dependency_verifier_accepts_only_the_locked_patch_diff(tmp_path: Path) 
     patch_path.write_bytes(diff)
     _write_lock(firmware_root, dependency)
 
+    _git(dependency_path, "config", option, value)
     assert verifier.verify_dependencies(firmware_root) == ["patched-dependency"]
 
     (dependency_path / "source.txt").write_text("unexpected\n", encoding="utf-8")

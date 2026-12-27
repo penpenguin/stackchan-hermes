@@ -1,5 +1,5 @@
 diff --git a/main/Kconfig.projbuild b/main/Kconfig.projbuild
-index b4119fc..c69b484 100644
+index b4119fc7db1ea58e061851caece4feb2b878423e..c69b48478e7d7e3bce416b0e59097ec46cf68e57 100644
 --- a/main/Kconfig.projbuild
 +++ b/main/Kconfig.projbuild
 @@ -1,10 +1,4 @@
@@ -108,7 +108,7 @@ index b4119fc..c69b484 100644
  menu "Camera Configuration"
      depends on !IDF_TARGET_ESP32
 diff --git a/main/assets.cc b/main/assets.cc
-index ad61944..ab3519f 100644
+index ad6194422fc79bd8a568873d57ee83ba1aa79b37..ab3519fd5091c50ecf463901bf86f1a4ca001a8f 100644
 --- a/main/assets.cc
 +++ b/main/assets.cc
 @@ -1,12 +1,12 @@
@@ -427,7 +427,7 @@ index ad61944..ab3519f 100644
 +//     return true;
 +// }
 diff --git a/main/assets.h b/main/assets.h
-index 3692e0c..bef5714 100644
+index 3692e0c7292f22f585a6848d95235e0573394af7..bef5714d715f6d2b1c4acf0cc94dcd5755a93c18 100644
 --- a/main/assets.h
 +++ b/main/assets.h
 @@ -28,7 +28,6 @@ public:
@@ -460,7 +460,7 @@ index 3692e0c..bef5714 100644
      // Strategy instance
      std::unique_ptr<AssetStrategy> strategy_;
 diff --git a/main/audio/audio_service.cc b/main/audio/audio_service.cc
-index 350ac58..a6d8314 100644
+index 350ac58672d357cb48497446360afb0b6e761470..a6d83144028286eb631de30385ca752091e5f523 100644
 --- a/main/audio/audio_service.cc
 +++ b/main/audio/audio_service.cc
 @@ -2,6 +2,8 @@
@@ -600,7 +600,7 @@ index 350ac58..a6d8314 100644
      auto now = std::chrono::steady_clock::now();
      auto input_elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - last_input_time_).count();
 diff --git a/main/audio/audio_service.h b/main/audio/audio_service.h
-index 99db546..85c4bb5 100644
+index 99db5461ee94412e216b522c326e400a0bd5907e..85c4bb58f869230ad7e997269dd6856e1b27fb49 100644
 --- a/main/audio/audio_service.h
 +++ b/main/audio/audio_service.h
 @@ -12,6 +12,7 @@
@@ -678,7 +678,7 @@ index 99db546..85c4bb5 100644
 \ No newline at end of file
 +#endif
 diff --git a/main/boards/common/board.cc b/main/boards/common/board.cc
-index 8a2f85b..2443935 100644
+index 8a2f85bc2d0fa4de539ae8bc0bcc6c6eea87e679..2443935ce2506e8e7432bce01617baf75cae534b 100644
 --- a/main/boards/common/board.cc
 +++ b/main/boards/common/board.cc
 @@ -2,11 +2,9 @@
@@ -808,7 +808,7 @@ index 8a2f85b..2443935 100644
 -    return json;
 -}
 diff --git a/main/boards/common/board.h b/main/boards/common/board.h
-index 19d3f2f..0dd02f4 100644
+index 19d3f2f56b3b31a8852fdfb115dc806ca54d1daa..0dd02f4dbbd02bb42a1c18ffd02accb6b9ab9266 100644
 --- a/main/boards/common/board.h
 +++ b/main/boards/common/board.h
 @@ -78,10 +78,7 @@ public:
@@ -823,7 +823,7 @@ index 19d3f2f..0dd02f4 100644
  
  #define DECLARE_BOARD(BOARD_CLASS_NAME) \
 diff --git a/main/boards/common/camera.h b/main/boards/common/camera.h
-index 09a6a3e..174de74 100644
+index 09a6a3e7ac78040144aa047aee4a6348803cfba3..174de74c65b0f0af9909d1cd478d0a6f6b049238 100644
 --- a/main/boards/common/camera.h
 +++ b/main/boards/common/camera.h
 @@ -5,12 +5,10 @@
@@ -840,7 +840,7 @@ index 09a6a3e..174de74 100644
  
  #endif // CAMERA_H
 diff --git a/main/boards/common/i2c_device.cc b/main/boards/common/i2c_device.cc
-index 835997d..ea50d51 100644
+index 835997d174cad52305486a91464494914baad5ca..ea50d51e317611ded3dd17eba428007e90f26590 100644
 --- a/main/boards/common/i2c_device.cc
 +++ b/main/boards/common/i2c_device.cc
 @@ -32,4 +32,8 @@ uint8_t I2cDevice::ReadReg(uint8_t reg) {
@@ -854,7 +854,7 @@ index 835997d..ea50d51 100644
  }
 \ No newline at end of file
 diff --git a/main/boards/common/i2c_device.h b/main/boards/common/i2c_device.h
-index 7bc917b..874b137 100644
+index 7bc917bf2f094f64d653a355acc361bef9a69a00..874b1377a7107dcac89e8e3c026c49985eb5078c 100644
 --- a/main/boards/common/i2c_device.h
 +++ b/main/boards/common/i2c_device.h
 @@ -13,6 +13,7 @@ protected:
@@ -866,7 +866,7 @@ index 7bc917b..874b137 100644
  
  #endif // I2C_DEVICE_H
 diff --git a/main/boards/common/wifi_board.cc b/main/boards/common/wifi_board.cc
-index 377685b..e76f8da 100644
+index 377685ba7e6bf33549a76265f1784eec0e6b8b17..e76f8daa3d204449bb643b6ca44592de6cb04579 100644
 --- a/main/boards/common/wifi_board.cc
 +++ b/main/boards/common/wifi_board.cc
 @@ -1,7 +1,7 @@
@@ -1114,7 +1114,7 @@ index 377685b..e76f8da 100644
 -    return result;
 -}
 diff --git a/main/boards/common/wifi_board.h b/main/boards/common/wifi_board.h
-index 7ee973c..5a2719a 100644
+index 7ee973c4b812db093a5b51823bd6545bd987f78b..5a2719ab06625efffc9d2ad3e5bab1eb9923bedc 100644
 --- a/main/boards/common/wifi_board.h
 +++ b/main/boards/common/wifi_board.h
 @@ -5,14 +5,15 @@
@@ -1150,7 +1150,7 @@ index 7ee973c..5a2719a 100644
      /**
       * Check if in WiFi config mode
 diff --git a/main/display/display.cc b/main/display/display.cc
-index 50fc1c5..0922722 100644
+index 50fc1c528adaa0cb482dffa9e5382c02bd427566..0922722efb22f636a9df42a09310f3bb40e049f6 100644
 --- a/main/display/display.cc
 +++ b/main/display/display.cc
 @@ -7,7 +7,6 @@
@@ -1162,7 +1162,7 @@ index 50fc1c5..0922722 100644
  #include "settings.h"
  #include "assets/lang_config.h"
 diff --git a/main/display/lvgl_display/lvgl_display.cc b/main/display/lvgl_display/lvgl_display.cc
-index 46668dd..ed278fd 100644
+index 46668ddfadf93f7ced6a52c1fa690954fa28059a..ed278fd5ffdfc2fda75a07374cd857b538ab3c47 100644
 --- a/main/display/lvgl_display/lvgl_display.cc
 +++ b/main/display/lvgl_display/lvgl_display.cc
 @@ -7,7 +7,6 @@
