@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import tomllib
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
@@ -23,6 +24,18 @@ from stackchan_bridge.doctor import (
 from stackchan_bridge.security.tokens import verify_device_token
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_python_license_inventory_matches_locked_distributions() -> None:
+    lock = (ROOT / "uv.lock").read_bytes()
+    inventory = json.loads((ROOT / "LICENSES/python.json").read_text(encoding="utf-8"))
+    locked = sorted(
+        (package["name"], package["version"])
+        for package in tomllib.loads(lock.decode())["package"]
+        if "registry" in package["source"]
+    )
+    assert sorted((item["name"], item["version"]) for item in inventory["packages"]) == locked
+    assert inventory["lock_sha256"] == sha256(lock).hexdigest()
 
 
 def test_private_capture_output_ignore_does_not_hide_the_capture_source_package() -> None:
