@@ -16,7 +16,7 @@
     "LICENSE": "69de21aa5e3dea7723e781bc773a701db5afce066421c7518db2092d743e4a3e",
     "dependencies.lock": "790319e71e17d9bacd477031b40d61ade9c49e08f1bed7d40c6beea471446da8",
     "partitions.csv": "4b6823597817f7ac9e32994329526ba44467279d39b57ceb934648747cdca6be",
-    "patches/xiaozhi-esp32.patch": "748a578868b495ad618e02489c12fde77b00c5e1405a50700af57c24422e7ce8",
+    "patches/xiaozhi-esp32.patch": "04491fe97e2aee419235e092c25c6a3abcc57d3ee369958f2193dfce43d290f0",
     "repos.json": "3c64af4d007d23d34802ecd725241f1373c93baa02c65a039c9768dcfa0d3641",
     "sdkconfig.defaults": "ece6e72b9b5ab78a57579e82fc3f438385d9b00f48996eb536156c813da9030d"
   },
@@ -45,7 +45,7 @@
       "commit": "e77dedb1309153bb63fed285772962c920c97dd4",
       "license": "MIT",
       "patch": "patches/xiaozhi-esp32.patch",
-      "patched_diff_sha256": "748a578868b495ad618e02489c12fde77b00c5e1405a50700af57c24422e7ce8"
+      "patched_diff_sha256": "04491fe97e2aee419235e092c25c6a3abcc57d3ee369958f2193dfce43d290f0"
     },
     {
       "path": "components/ArduinoJson",

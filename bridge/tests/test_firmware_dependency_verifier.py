@@ -94,6 +94,7 @@ def test_dependency_verifier_accepts_only_the_locked_patch_diff(tmp_path: Path) 
             "diff",
             "HEAD",
             "--binary",
+            "--full-index",
             "--no-ext-diff",
             "--no-textconv",
         ],
@@ -113,7 +114,9 @@ def test_dependency_verifier_accepts_only_the_locked_patch_diff(tmp_path: Path) 
     patch_path.write_bytes(diff)
     _write_lock(firmware_root, dependency)
 
-    assert verifier.verify_dependencies(firmware_root) == ["patched-dependency"]
+    for length in ("7", "8"):
+        _git(dependency_path, "config", "core.abbrev", length)
+        assert verifier.verify_dependencies(firmware_root) == ["patched-dependency"]
 
     (dependency_path / "source.txt").write_text("unexpected\n", encoding="utf-8")
     with pytest.raises(verifier.DependencyVerificationError, match="patch diff mismatch"):

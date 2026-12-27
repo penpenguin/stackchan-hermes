@@ -69,6 +69,7 @@ def verify_dependencies(firmware_root: Path) -> list[str]:
             "diff",
             "HEAD",
             "--binary",
+            "--full-index",
             "--no-ext-diff",
             "--no-textconv",
             text=False,

@@ -134,7 +134,7 @@ def test_vendor_snapshot_records_immutable_upstream_and_dependency_provenance() 
     )
     assert xiaozhi["patch"] == "patches/xiaozhi-esp32.patch"
     assert xiaozhi["patched_diff_sha256"] == (
-        "748a578868b495ad618e02489c12fde77b00c5e1405a50700af57c24422e7ce8"
+        "04491fe97e2aee419235e092c25c6a3abcc57d3ee369958f2193dfce43d290f0"
     )
 
 
