@@ -108,10 +108,19 @@ The source list now explicitly selects shared hardware/audio/display code. Xiaoz
 MQTT/audio protocols, cloud MCP, OTA, diagnostic audio upload and runtime asset downloading are
 excluded. The revised [MIT patch](patches/xiaozhi-esp32.patch) also removes their dependencies
 from shared sources; its exact diff digest is checked by [upstream-lock.json](upstream-lock.json).
-The fixed Git commits are unchanged. Generate the reviewed diff in the Xiaozhi checkout with
-`git diff HEAD --binary --full-index --no-ext-diff --no-textconv`. Full object IDs keep its
-digest stable across shallow and full clones. The patch preserves original whitespace on
-context and deleted lines. Added source lines pass the whitespace check.
+The fixed Git commits are unchanged. To regenerate the reviewed diff in the Xiaozhi checkout,
+use the same options as [the verifier](verify_upstream_dependencies.py).
+
+```sh
+git -c diff.suppressBlankEmpty=false diff HEAD --binary --full-index --no-ext-diff --no-textconv \
+  --src-prefix=a/ --dst-prefix=b/ --no-color --unified=3 --inter-hunk-context=0 \
+  --diff-algorithm=myers -O/dev/null
+```
+
+Full object IDs keep the digest stable across shallow and full clones. The explicit format
+and file order prevent local Git display preferences from changing the reviewed bytes.
+The patch preserves original whitespace on context and deleted lines. Added source lines
+pass the whitespace check.
 The Wi-Fi board patch also closes provisioning on setup completion/cancellation, resumes saved
 station connections and suppresses AP fallback until setup is explicitly reopened. A host C++
 test compiles the exact patched board sources with deterministic Wi-Fi/timer fakes to cover
